@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Aplikasi Pembelajaran Informatika</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    h2 {
+      margin-top: 40px;
+      color: #2c3e50;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 10px;
+    }
+    table, th, td {
+      border: 1px solid #bdc3c7;
+    }
+    th, td {
+      padding: 8px;
+      text-align: left;
+    }
+    input, select, button {
+      padding: 6px;
+      margin: 4px 0;
+    }
+    .form-section {
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Aplikasi Pembelajaran Berbasis Praktik</h1>
+  <p>Jurusan Informatika - Kelas X SMKN 10 Jeneponto</p>
+
+  <!-- Data Kelas -->
+  <h2>Data Kelas</h2>
+  <div class="form-section">
+    <input type="text" id="kelasNama" placeholder="Nama Kelas">
+    <button onclick="tambahKelas()">Tambah Kelas</button>
+  </div>
+  <table id="tabelKelas">
+    <tr><th>ID</th><th>Nama Kelas</th></tr>
+  </table>
+
+  <!-- Data Mapel -->
+  <h2>Data Mata Pelajaran</h2>
+  <div class="form-section">
+    <input type="text" id="mapelNama" placeholder="Nama Mapel">
+    <button onclick="tambahMapel()">Tambah Mapel</button>
+  </div>
+  <table id="tabelMapel">
+    <tr><th>ID</th><th>Nama Mapel</th></tr>
+  </table>
+
+  <!-- Data Praktikum -->
+  <h2>Data Praktikum</h2>
+  <div class="form-section">
+    <input type="text" id="praktikumNama" placeholder="Nama Praktikum">
+    <input type="text" id="praktikumTujuan" placeholder="Tujuan">
+    <button onclick="tambahPraktikum()">Tambah Praktikum</button>
+  </div>
+  <table id="tabelPraktikum">
+    <tr><th>ID</th><th>Nama Praktikum</th><th>Tujuan</th></tr>
+  </table>
+
+  <!-- Data Siswa -->
+  <h2>Data Siswa</h2>
+  <div class="form-section">
+    <input type="text" id="siswaNama" placeholder="Nama Siswa">
+    <select id="siswaKelas"></select>
+    <button onclick="tambahSiswa()">Tambah Siswa</button>
+  </div>
+  <table id="tabelSiswa">
+    <tr><th>ID</th><th>Nama Siswa</th><th>Kelas</th></tr>
+  </table>
+
+  <!-- Nilai Praktikum -->
+  <h2>Nilai Praktikum</h2>
+  <div class="form-section">
+    <select id="nilaiSiswa"></select>
+    <select id="nilaiPraktikum"></select>
+    <input type="number" id="nilaiAngka" placeholder="Nilai">
+    <button onclick="tambahNilai()">Simpan Nilai</button>
+  </div>
+  <table id="tabelNilai">
+    <tr><th>Siswa</th><th>Praktikum</th><th>Nilai</th></tr>
+  </table>
+
+<script>
+  // Data lokal (akan disimpan di LocalStorage)
+  let kelas = JSON.parse(localStorage.getItem("kelas")) || [];
+  let mapel = JSON.parse(localStorage.getItem("mapel")) || [];
+  let praktikum = JSON.parse(localStorage.getItem("praktikum")) || [];
+  let siswa = JSON.parse(localStorage.getItem("siswa")) || [];
+  let nilai = JSON.parse(localStorage.getItem("nilai")) || [];
+
+  function simpanData() {
+    localStorage.setItem("kelas", JSON.stringify(kelas));
+    localStorage.setItem("mapel", JSON.stringify(mapel));
+    localStorage.setItem("praktikum", JSON.stringify(praktikum));
+    localStorage.setItem("siswa", JSON.stringify(siswa));
+    localStorage.setItem("nilai", JSON.stringify(nilai));
+  }
+
+  function renderTabel() {
+    // Render Kelas
+    let tKelas = document.getElementById("tabelKelas");
+    tKelas.innerHTML = "<tr><th>ID</th><th>Nama Kelas</th></tr>";
+    kelas.forEach((k, i) => {
+      tKelas.innerHTML += `<tr><td>${i+1}</td><td>${k}</td></tr>`;
+    });
+
+    // Render Mapel
+    let tMapel = document.getElementById("tabelMapel");
+    tMapel.innerHTML = "<tr><th>ID</th><th>Nama Mapel</th></tr>";
+    mapel.forEach((m, i) => {
+      tMapel.innerHTML += `<tr><td>${i+1}</td><td>${m}</td></tr>`;
+    });
+
+    // Render Praktikum
+    let tPraktikum = document.getElementById("tabelPraktikum");
+    tPraktikum.innerHTML = "<tr><th>ID</th><th>Nama Praktikum</th><th>Tujuan</th></tr>";
+    praktikum.forEach((p, i) => {
+      tPraktikum.innerHTML += `<tr><td>${i+1}</td><td>${p.nama}</td><td>${p.tujuan}</td></tr>`;
+    });
+
+    // Render Siswa
+    let tSiswa = document.getElementById("tabelSiswa");
+    tSiswa.innerHTML = "<tr><th>ID</th><th>Nama Siswa</th><th>Kelas</th></tr>";
+    siswa.forEach((s, i) => {
+      tSiswa.innerHTML += `<tr><td>${i+1}</td><td>${s.nama}</td><td>${s.kelas}</td></tr>`;
+    });
+
+    // Render Nilai
+    let tNilai = document.getElementById("tabelNilai");
+    tNilai.innerHTML = "<tr><th>Siswa</th><th>Praktikum</th><th>Nilai</th></tr>";
+    nilai.forEach((n) => {
+      tNilai.innerHTML += `<tr><td>${n.siswa}</td><td>${n.praktikum}</td><td>${n.nilai}</td></tr>`;
+    });
+
+    // Dropdown kelas & siswa & praktikum
+    let dKelas = document.getElementById("siswaKelas");
+    dKelas.innerHTML = "";
+    kelas.forEach(k => dKelas.innerHTML += `<option>${k}</option>`);
+
+    let dSiswa = document.getElementById("nilaiSiswa");
+    dSiswa.innerHTML = "";
+    siswa.forEach(s => dSiswa.innerHTML += `<option>${s.nama}</option>`);
+
+    let dPraktikum = document.getElementById("nilaiPraktikum");
+    dPraktikum.innerHTML = "";
+    praktikum.forEach(p => dPraktikum.innerHTML += `<option>${p.nama}</option>`);
+  }
+
+  function tambahKelas() {
+    let nama = document.getElementById("kelasNama").value;
+    if (nama) {
+      kelas.push(nama);
+      simpanData();
+      renderTabel();
+    }
+  }
+
+  function tambahMapel() {
+    let nama = document.getElementById("mapelNama").value;
+    if (nama) {
+      mapel.push(nama);
+      simpanData();
+      renderTabel();
+    }
+  }
+
+  function tambahPraktikum() {
+    let nama = document.getElementById("praktikumNama").value;
+    let tujuan = document.getElementById("praktikumTujuan").value;
+    if (nama) {
+      praktikum.push({nama, tujuan});
+      simpanData();
+      renderTabel();
+    }
+  }
+
+  function tambahSiswa() {
+    let nama = document.getElementById("siswaNama").value;
+    let kelasNama = document.getElementById("siswaKelas").value;
+    if (nama && kelasNama) {
+      siswa.push({nama, kelas: kelasNama});
+      simpanData();
+      renderTabel();
+    }
+  }
+
+  function tambahNilai() {
+    let siswaNama = document.getElementById("nilaiSiswa").value;
+    let praktikumNama = document.getElementById("nilaiPraktikum").value;
+    let angka = document.getElementById("nilaiAngka").value;
+    if (siswaNama && praktikumNama && angka) {
+      nilai.push({siswa: siswaNama, praktikum: praktikumNama, nilai: angka});
+      simpanData();
+      renderTabel();
+    }
+  }
+
+  renderTabel();
+</script>
+
+</body>
+</html>
